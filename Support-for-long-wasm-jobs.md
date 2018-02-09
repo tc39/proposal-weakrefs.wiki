@@ -22,7 +22,7 @@ Within the wasm job, WeakRefs can be dereferenced. Each dereferenced WeakRef wil
 This just has a pseudo-code example of one of the less subtle bugs that could arise in finalization systems without the strong-deref semantics.  The `sendRef` operation is sending a mention of a particular remote ID on a connection. It creates a remote reference if we don't already have it, then sends it, then increments the count of how many times it has been sent. 
 ```js
 sendRef(remoteId) {
-  if (!hasProxy(remoteId)) {
+  if (!hasRemoteRef(remoteId)) {
     this.makeRemoteRef(remoteId);
   }
   ... send ...
