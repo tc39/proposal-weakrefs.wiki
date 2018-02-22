@@ -4,7 +4,7 @@ In the following code, `NULL` stands for either `null` or `undefined` depending 
 https://github.com/tc39/proposal-weakrefs/issues/25
 
 ```js
-function makeDerefIterator(refIter, isPair = false) {
+function makeDerefIterator(ws, refIter, isPair = false) {
   return {
     next() {
       while (true) {
@@ -13,7 +13,7 @@ function makeDerefIterator(refIter, isPair = false) {
           return refResult;
         }
         let value = refResult.value.deref();
-        if (value !== NULL) {
+        if (value !== NULL && ws.has(value)) {
           if (isPair) {
             value = [value, value];
           }
@@ -36,7 +36,7 @@ class WeakKeySet {
   #init() {
     this.#ws = new WeakSet();
     const refSet = new Set();
-    this.#group = new System.WeakRefGroup(iter => {
+    this.#group = new WeakRefGroup(iter => {
       for (const wr of iter) {
         refSet.delete(wr);
       }
@@ -71,12 +71,12 @@ class WeakKeySet {
 
   values() {
     const refIter = this.#refSet[Symbol.iterator]();
-    return makeDerefIterator(refIter);
+    return makeDerefIterator(this.#ws, refIter);
   }
 
   entries() {
     const refIter = this.#refSet[Symbol.iterator]();
-    return makeDerefIterator(refIter, true);
+    return makeDerefIterator(this.#ws, refIter, true);
   }
 
   forEach(callback, thisArg = undefined) {
