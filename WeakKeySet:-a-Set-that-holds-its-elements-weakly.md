@@ -84,6 +84,14 @@ class WeakKeySet {
       callback.call(thisArg, e, e, this);
     }
   }
+
+  get size() {
+    let count = 0;
+    for (const e of this) {
+      count++;
+    }
+    return count;
+  }
 }
 
 WeakKeySet.prototype[Symbol.iterator] =
