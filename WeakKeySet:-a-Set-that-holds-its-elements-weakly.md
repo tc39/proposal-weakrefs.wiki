@@ -4,7 +4,7 @@ In the following code, `NULL` stands for either `null` or `undefined` depending 
 https://github.com/tc39/proposal-weakrefs/issues/25
 
 ```js
-function makeDerefIterator(ws, refIter, isPair = false) {
+function makeDerefIterator(refIter, isPair = false) {
   return {
     next() {
       while (true) {
@@ -13,7 +13,7 @@ function makeDerefIterator(ws, refIter, isPair = false) {
           return refResult;
         }
         let value = refResult.value.deref();
-        if (value !== NULL && ws.has(value)) {
+        if (value !== NULL) {
           if (isPair) {
             value = [value, value];
           }
@@ -29,12 +29,12 @@ function makeDerefIterator(ws, refIter, isPair = false) {
  * Set API, but does not inherit from Set
  */
 class WeakKeySet {
-  #ws = undefined;
+  #wm = undefined;
   #group = undefined;
   #refSet = undefined;
 
   #init() {
-    this.#ws = new WeakSet();
+    this.#wm = new WeakMap();
     const refSet = new Set();
     this.#group = new WeakRefGroup(iter => {
       for (const wr of iter) {
@@ -47,20 +47,28 @@ class WeakKeySet {
   constructor(opt_iterable = undefined) {
     this.#init();
     if (opt_iterable) {
-      for (const v of opt_iterable) {
-        this.add(v);
+      for (const k of opt_iterable) {
+        this.add(k);
       }
     }
   }
 
   static get [Symbol.species]() { return this; }
-  delete(v) { return this.#ws.delete(v); }
-  has(v) { return this.#ws.has(v); }
+  has(k) { return this.#wm.has(k); }
 
-  add(v) {
-    this.#ws.add(v);
-    const wr = this.#group.makeRef(v, undefined);
-    this.#refSet.add(wr);
+  add(k) {
+    if (!this.#wm.has(k)) {
+      const wr = this.#group.makeRef(k, undefined);
+      this.#wm.set(k, wr);
+      this.#refSet.add(wr);
+    }
+    return this;
+  }
+
+  delete(k) {
+    const wr = this.#wm.get(k);
+    this.#wm.delete(k);
+    return this.#refMap.delete(wr);
   }
 
   clear() {
@@ -71,12 +79,12 @@ class WeakKeySet {
 
   values() {
     const refIter = this.#refSet[Symbol.iterator]();
-    return makeDerefIterator(this.#ws, refIter);
+    return makeDerefIterator(refIter);
   }
 
   entries() {
     const refIter = this.#refSet[Symbol.iterator]();
-    return makeDerefIterator(this.#ws, refIter, true);
+    return makeDerefIterator(refIter, true);
   }
 
   forEach(callback, thisArg = undefined) {
