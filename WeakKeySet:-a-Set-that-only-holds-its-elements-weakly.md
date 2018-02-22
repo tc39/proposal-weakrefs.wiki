@@ -75,7 +75,13 @@ class WeakKeySet {
   entries() {
     const refIter = this.#refSet[Symbol.iterator]();
     return makeDerefIterator(refIter, true);
-  }     
+  }
+
+  forEach(callback, thisArg = void 0) {
+    for (const e of this) {
+      callback.call(thisArg, e, e, this);
+    }
+  }
 }
 
 WeakKeySet.prototype[Symbol.iterator] =
