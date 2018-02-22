@@ -1,3 +1,5 @@
+The following code implements the `Set` API, including enumeration, and thus makes visible the non-determinism of garbage collection.
+
 In the following code, `NULL` stands for either `null` or `undefined` depending on
 https://github.com/tc39/proposal-weakrefs/issues/25
 
@@ -34,7 +36,7 @@ class WeakKeySet {
   #init() {
     this.#ws = new WeakSet();
     const refSet = new Set();
-    this.#group = new WeakRefGroup(iter => {
+    this.#group = new System.WeakRefGroup(iter => {
       for (const wr of iter) {
         refSet.delete(wr);
       }
