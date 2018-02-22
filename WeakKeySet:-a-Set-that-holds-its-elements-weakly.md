@@ -1,4 +1,4 @@
-In the following code, `NULL` stands for either `null` or `void 0` (i.e., `undefined`) depending on
+In the following code, `NULL` stands for either `null` or `undefined` depending on
 https://github.com/tc39/proposal-weakrefs/issues/25
 
 ```js
@@ -27,9 +27,9 @@ function makeDerefIterator(refIter, isPair = false) {
  * Set API, but does not inherit from Set
  */
 class WeakKeySet {
-  #ws = void 0;
-  #group = void 0;
-  #refSet = void 0;
+  #ws = undefined;
+  #group = undefined;
+  #refSet = undefined;
 
   #init() {
     this.#ws = new WeakSet();
@@ -42,7 +42,7 @@ class WeakKeySet {
     this.#refSet = refSet;
   }
 
-  constructor(opt_iterable = void 0) {
+  constructor(opt_iterable = undefined) {
     this.#init();
     if (opt_iterable) {
       for (const v of opt_iterable) {
@@ -57,7 +57,7 @@ class WeakKeySet {
 
   add(v) {
     this.#ws.add(v);
-    const wr = this.#group.makeRef(v, void 0);
+    const wr = this.#group.makeRef(v, undefined);
     this.#refSet.add(wr);
   }
 
@@ -77,7 +77,7 @@ class WeakKeySet {
     return makeDerefIterator(refIter, true);
   }
 
-  forEach(callback, thisArg = void 0) {
+  forEach(callback, thisArg = undefined) {
     for (const e of this) {
       callback.call(thisArg, e, e, this);
     }
